@@ -1,37 +1,45 @@
 import { useState, type FormEvent } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 
 export default function Auth() {
   const { signIn, signUp } = useAuth()
-  const [mode, setMode] = useState<'login' | 'signup'>('login')
-  const [email, setEmail] = useState('')
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const [mode, setMode] = useState<'login' | 'signup'>(
+    params.get('mode') === 'signup' ? 'signup' : 'login'
+  )
+  const [email, setEmail]       = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [info, setInfo] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [error, setError]       = useState<string | null>(null)
+  const [info, setInfo]         = useState<string | null>(null)
+  const [loading, setLoading]   = useState(false)
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    setError(null)
-    setInfo(null)
-    setLoading(true)
+    setError(null); setInfo(null); setLoading(true)
 
     if (mode === 'login') {
       const err = await signIn(email, password)
       if (err) setError(err.message)
     } else {
       const err = await signUp(email, password)
-      if (err) {
-        setError(err.message)
-      } else {
-        setInfo('Kolla din e-post för bekräftelse-länk!')
-      }
+      if (err) setError(err.message)
+      else     setInfo('Kolla din e-post för bekräftelse-länk!')
     }
     setLoading(false)
   }
 
   return (
     <div className="min-h-dvh bg-surface flex flex-col items-center justify-center px-6">
+      {/* Back */}
+      <button
+        onClick={() => navigate('/')}
+        className="absolute top-6 left-5 text-white/40 font-mono text-sm tap-highlight hover:text-white/70"
+      >
+        ← Tillbaka
+      </button>
+
       {/* Logo */}
       <div className="mb-10 text-center space-y-2">
         <div className="w-16 h-16 rounded-2xl bg-gradient-miami shadow-neon-pink mx-auto flex items-center justify-center text-3xl">
@@ -41,7 +49,6 @@ export default function Auth() {
         <p className="text-white/40 text-sm font-mono">Din personliga träningsapp</p>
       </div>
 
-      {/* Card */}
       <div className="card w-full max-w-sm p-6 space-y-5">
         {/* Toggle */}
         <div className="flex rounded-xl bg-surface-3 p-1 gap-1">
@@ -61,27 +68,18 @@ export default function Auth() {
           <div className="space-y-1.5">
             <label className="section-label">E-post</label>
             <input
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              placeholder="du@exempel.se"
-              className="input-field"
+              type="email" autoComplete="email" required
+              value={email} onChange={e => setEmail(e.target.value)}
+              placeholder="du@exempel.se" className="input-field"
             />
           </div>
-
           <div className="space-y-1.5">
             <label className="section-label">Lösenord</label>
             <input
-              type="password"
+              type="password" required minLength={6}
               autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-              required
-              minLength={6}
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              placeholder="Minst 6 tecken"
-              className="input-field"
+              value={password} onChange={e => setPassword(e.target.value)}
+              placeholder="Minst 6 tecken" className="input-field"
             />
           </div>
 
@@ -90,18 +88,13 @@ export default function Auth() {
               {error}
             </p>
           )}
-
           {info && (
             <p className="text-neon-green text-sm font-mono bg-neon-green/10 border border-neon-green/30 rounded-xl px-4 py-2.5">
               {info}
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="btn-neon-pink w-full disabled:opacity-50"
-          >
+          <button type="submit" disabled={loading} className="btn-neon-pink w-full disabled:opacity-50">
             {loading ? '...' : mode === 'login' ? 'Logga in' : 'Skapa konto'}
           </button>
         </form>
