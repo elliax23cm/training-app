@@ -2,16 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useProfile } from '@/contexts/ProfileContext'
 import { generateProgram } from '@/lib/programGenerator'
-import type {
-  OnboardingData,
-  ExperienceLevel,
-  PrimaryGoal,
-  EquipmentAccess,
-  PreferredEquipment,
-  CablePreference,
-  SplitPreference,
-  AvoidEquipment,
-} from '@/types/profile'
+import type { OnboardingData } from '@/types/profile'
 
 // ── Step definitions ──────────────────────────────────────────────────────────
 

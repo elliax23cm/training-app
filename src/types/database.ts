@@ -1,118 +1,340 @@
-export type Json = string | number | boolean | null | { [key: string]: Json } | Json[]
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
 
-export interface Database {
+export type Database = {
   public: {
     Tables: {
-      user_profiles: {
+      exercise_feedback: {
         Row: {
-          user_id:              string
-          experience_level:     string | null
-          days_per_week:        number | null
-          session_length:       number | null
-          primary_goal:         string | null
-          equipment:            string | null
-          preferred_equipment:  string | null
-          likes_cables:         string | null
-          avoid_equipment:      string[] | null
-          injuries:             string | null
-          split_preference:     string | null
-          completed_onboarding: boolean
-          created_at:           string
-          updated_at:           string
-        }
-        Insert: Omit<Database['public']['Tables']['user_profiles']['Row'], 'created_at' | 'updated_at'>
-        Update: Partial<Database['public']['Tables']['user_profiles']['Insert']>
-      }
-      workouts: {
-        Row: {
-          id:          string
-          user_id:     string
-          name:        string
-          started_at:  string
-          finished_at: string | null
-          notes:       string | null
-          created_at:  string
+          created_at: string | null
+          exercise_id: string
+          id: string
+          mesocycle_id: string
+          performance: number | null
+          pump: number | null
+          soreness: number | null
+          user_id: string
+          week_number: number
         }
         Insert: {
+          created_at?: string | null
+          exercise_id: string
           id?: string
+          mesocycle_id: string
+          performance?: number | null
+          pump?: number | null
+          soreness?: number | null
           user_id: string
-          name: string
-          started_at?: string
-          finished_at?: string | null
-          notes?: string | null
+          week_number: number
         }
-        Update: Partial<Database['public']['Tables']['workouts']['Insert']>
+        Update: {
+          created_at?: string | null
+          exercise_id?: string
+          id?: string
+          mesocycle_id?: string
+          performance?: number | null
+          pump?: number | null
+          soreness?: number | null
+          user_id?: string
+          week_number?: number
+        }
+        Relationships: []
+      }
+      exercises: {
+        Row: {
+          created_at: string | null
+          created_by: string | null
+          equipment: string
+          id: string
+          is_custom: boolean | null
+          muscle_group: string
+          name: string
+          secondary_muscles: string[] | null
+        }
+        Insert: {
+          created_at?: string | null
+          created_by?: string | null
+          equipment: string
+          id?: string
+          is_custom?: boolean | null
+          muscle_group: string
+          name: string
+          secondary_muscles?: string[] | null
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string | null
+          equipment?: string
+          id?: string
+          is_custom?: boolean | null
+          muscle_group?: string
+          name?: string
+          secondary_muscles?: string[] | null
+        }
+        Relationships: []
       }
       logged_sets: {
         Row: {
-          id:            string
-          workout_id:    string
-          exercise_name: string
-          set_number:    number
-          weight_kg:     number | null
-          reps:          number | null
-          rir:           number | null
-          created_at:    string
+          exercise_id: string
+          id: string
+          performed_at: string | null
+          reps: number | null
+          rir: number | null
+          session_id: string
+          set_number: number
+          weight_kg: number | null
         }
         Insert: {
+          exercise_id: string
           id?: string
-          workout_id: string
-          exercise_name: string
-          set_number: number
-          weight_kg?: number | null
+          performed_at?: string | null
           reps?: number | null
           rir?: number | null
+          session_id: string
+          set_number: number
+          weight_kg?: number | null
         }
-        Update: Partial<Database['public']['Tables']['logged_sets']['Insert']>
+        Update: {
+          exercise_id?: string
+          id?: string
+          performed_at?: string | null
+          reps?: number | null
+          rir?: number | null
+          session_id?: string
+          set_number?: number
+          weight_kg?: number | null
+        }
+        Relationships: []
       }
       mesocycles: {
         Row: {
-          id:            string
-          user_id:       string
-          name:          string
-          weeks:         number
-          days_per_week: number
-          split_type:    string
-          is_active:     boolean
-          created_at:    string
-        }
-        Insert: {
-          id?: string
+          current_week: number | null
+          ended_at: string | null
+          id: string
+          name: string
+          program_id: string | null
+          started_at: string | null
+          status: string | null
+          total_weeks: number | null
           user_id: string
-          name: string
-          weeks: number
-          days_per_week: number
-          split_type: string
-          is_active?: boolean
         }
-        Update: Partial<Database['public']['Tables']['mesocycles']['Insert']>
+        Insert: {
+          current_week?: number | null
+          ended_at?: string | null
+          id?: string
+          name: string
+          program_id?: string | null
+          started_at?: string | null
+          status?: string | null
+          total_weeks?: number | null
+          user_id: string
+        }
+        Update: {
+          current_week?: number | null
+          ended_at?: string | null
+          id?: string
+          name?: string
+          program_id?: string | null
+          started_at?: string | null
+          status?: string | null
+          total_weeks?: number | null
+          user_id?: string
+        }
+        Relationships: []
       }
-      workout_templates: {
+      program_day_exercises: {
         Row: {
-          id:           string
-          mesocycle_id: string
-          day_number:   number
-          name:         string
-          exercises:    Json
-          created_at:   string
+          exercise_id: string
+          id: string
+          order_index: number
+          program_day_id: string
+          target_rep_max: number | null
+          target_rep_min: number | null
+          target_rir: number | null
+          target_sets: number | null
+        }
+        Insert: {
+          exercise_id: string
+          id?: string
+          order_index: number
+          program_day_id: string
+          target_rep_max?: number | null
+          target_rep_min?: number | null
+          target_rir?: number | null
+          target_sets?: number | null
+        }
+        Update: {
+          exercise_id?: string
+          id?: string
+          order_index?: number
+          program_day_id?: string
+          target_rep_max?: number | null
+          target_rep_min?: number | null
+          target_rir?: number | null
+          target_sets?: number | null
+        }
+        Relationships: []
+      }
+      program_days: {
+        Row: {
+          day_number: number
+          id: string
+          name: string
+          program_id: string
+        }
+        Insert: {
+          day_number: number
+          id?: string
+          name: string
+          program_id: string
+        }
+        Update: {
+          day_number?: number
+          id?: string
+          name?: string
+          program_id?: string
+        }
+        Relationships: []
+      }
+      programs: {
+        Row: {
+          created_at: string | null
+          created_by: string | null
+          days_per_week: number
+          description: string | null
+          id: string
+          is_template: boolean | null
+          name: string
+          split_type: string
+        }
+        Insert: {
+          created_at?: string | null
+          created_by?: string | null
+          days_per_week: number
+          description?: string | null
+          id?: string
+          is_template?: boolean | null
+          name: string
+          split_type: string
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string | null
+          days_per_week?: number
+          description?: string | null
+          id?: string
+          is_template?: boolean | null
+          name?: string
+          split_type?: string
+        }
+        Relationships: []
+      }
+      sessions: {
+        Row: {
+          id: string
+          mesocycle_id: string | null
+          notes: string | null
+          performed_at: string | null
+          program_day_id: string | null
+          user_id: string
+          week_number: number | null
         }
         Insert: {
           id?: string
-          mesocycle_id: string
-          day_number: number
-          name: string
-          exercises: Json
+          mesocycle_id?: string | null
+          notes?: string | null
+          performed_at?: string | null
+          program_day_id?: string | null
+          user_id: string
+          week_number?: number | null
         }
-        Update: Partial<Database['public']['Tables']['workout_templates']['Insert']>
+        Update: {
+          id?: string
+          mesocycle_id?: string | null
+          notes?: string | null
+          performed_at?: string | null
+          program_day_id?: string | null
+          user_id?: string
+          week_number?: number | null
+        }
+        Relationships: []
+      }
+      user_profiles: {
+        Row: {
+          avoid_equipment: string[] | null
+          completed_onboarding: boolean | null
+          created_at: string | null
+          days_per_week: number | null
+          equipment_access: string | null
+          experience_level: string | null
+          id: string
+          injuries: string | null
+          likes_cables: string | null
+          preferred_equipment: string | null
+          primary_goal: string | null
+          session_length: string | null
+          split_preference: string | null
+          user_id: string
+        }
+        Insert: {
+          avoid_equipment?: string[] | null
+          completed_onboarding?: boolean | null
+          created_at?: string | null
+          days_per_week?: number | null
+          equipment_access?: string | null
+          experience_level?: string | null
+          id?: string
+          injuries?: string | null
+          likes_cables?: string | null
+          preferred_equipment?: string | null
+          primary_goal?: string | null
+          session_length?: string | null
+          split_preference?: string | null
+          user_id: string
+        }
+        Update: {
+          avoid_equipment?: string[] | null
+          completed_onboarding?: boolean | null
+          created_at?: string | null
+          days_per_week?: number | null
+          equipment_access?: string | null
+          experience_level?: string | null
+          id?: string
+          injuries?: string | null
+          likes_cables?: string | null
+          preferred_equipment?: string | null
+          primary_goal?: string | null
+          session_length?: string | null
+          split_preference?: string | null
+          user_id?: string
+        }
+        Relationships: []
       }
     }
-    Views:     Record<string, never>
-    Functions: Record<string, never>
-    Enums:     Record<string, never>
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      [_ in never]: never
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
   }
 }
 
-export type Workout         = Database['public']['Tables']['workouts']['Row']
-export type LoggedSet       = Database['public']['Tables']['logged_sets']['Row']
-export type Mesocycle       = Database['public']['Tables']['mesocycles']['Row']
-export type WorkoutTemplate = Database['public']['Tables']['workout_templates']['Row']
+// Convenience row types
+export type DbSession        = Database['public']['Tables']['sessions']['Row']
+export type DbLoggedSet      = Database['public']['Tables']['logged_sets']['Row']
+export type DbMesocycle      = Database['public']['Tables']['mesocycles']['Row']
+export type DbUserProfile    = Database['public']['Tables']['user_profiles']['Row']
+export type DbExercise       = Database['public']['Tables']['exercises']['Row']
+export type DbProgramDay     = Database['public']['Tables']['program_days']['Row']

@@ -1,53 +1,79 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
-import type { Workout, LoggedSet } from '@/types/database'
 
-export interface WorkoutWithSets extends Workout {
-  sets: LoggedSet[]
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const db = supabase as any
+
+export interface WorkoutSummary {
+  id: string
+  name: string
+  started_at: string
+  finished_at: string | null
   totalSets: number
   exerciseCount: number
 }
 
+export interface LoggedSetRow {
+  id: string
+  session_id: string
+  exercise_name: string
+  set_number: number
+  weight_kg: number | null
+  reps: number | null
+  rir: number | null
+}
+
 export function useHistory(limit = 10) {
   const { user } = useAuth()
-  const [workouts, setWorkouts] = useState<WorkoutWithSets[]>([])
+  const [workouts, setWorkouts] = useState<WorkoutSummary[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!user) return
+    if (!user) { setLoading(false); return }
     let cancelled = false
 
     async function load() {
       setLoading(true)
-      const { data: ws, error: wErr } = await supabase
-        .from('workouts')
+      // sessions table: performed_at = started_at, notes = name
+      const { data: sessions, error: sErr } = await db
+        .from('sessions')
         .select('*')
         .eq('user_id', user!.id)
-        .not('finished_at', 'is', null)
-        .order('started_at', { ascending: false })
+        .order('performed_at', { ascending: false })
         .limit(limit)
 
-      if (wErr || !ws) { if (!cancelled) setError(wErr?.message ?? 'Fel'); setLoading(false); return }
+      if (sErr || !sessions) {
+        if (!cancelled) { setError(sErr?.message ?? 'Fel'); setLoading(false) }
+        return
+      }
 
-      const ids = ws.map(w => w.id)
-      const { data: sets } = await supabase
+      const ids: string[] = sessions.map((s: { id: string }) => s.id)
+
+      const { data: sets } = await db
         .from('logged_sets')
         .select('*')
-        .in('workout_id', ids)
-        .order('set_number', { ascending: true })
+        .in('session_id', ids)
 
       if (!cancelled) {
-        const setsByWorkout = (sets ?? []).reduce<Record<string, LoggedSet[]>>((acc, s) => {
-          ;(acc[s.workout_id] ??= []).push(s)
-          return acc
-        }, {})
+        const setsBySession = ((sets ?? []) as Array<{ session_id: string }>)
+          .reduce<Record<string, typeof sets>>((acc, s) => {
+            ;(acc[s.session_id] ??= []).push(s)
+            return acc
+          }, {})
 
-        setWorkouts(ws.map(w => {
-          const s = setsByWorkout[w.id] ?? []
-          const exNames = [...new Set(s.map(x => x.exercise_name))]
-          return { ...w, sets: s, totalSets: s.length, exerciseCount: exNames.length }
+        setWorkouts(sessions.map((s: { id: string; notes: string | null; performed_at: string | null }) => {
+          const sessionSets: Array<{ exercise_name?: string }> = setsBySession[s.id] ?? []
+          const exNames = [...new Set(sessionSets.map(x => x.exercise_name).filter(Boolean))]
+          return {
+            id: s.id,
+            name: s.notes ?? 'Pass',
+            started_at: s.performed_at ?? new Date().toISOString(),
+            finished_at: null,
+            totalSets: sessionSets.length,
+            exerciseCount: exNames.length,
+          } satisfies WorkoutSummary
         }))
         setLoading(false)
       }
@@ -60,34 +86,43 @@ export function useHistory(limit = 10) {
   return { workouts, loading, error }
 }
 
-export function useWorkoutDetail(workoutId: string | null) {
-  const [workout, setWorkout] = useState<Workout | null>(null)
-  const [sets, setSets] = useState<LoggedSet[]>([])
+export function useWorkoutDetail(sessionId: string | null) {
+  const [workout, setWorkout] = useState<WorkoutSummary | null>(null)
+  const [sets, setSets]       = useState<LoggedSetRow[]>([])
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    if (!workoutId) return
+    if (!sessionId) return
     let cancelled = false
     setLoading(true)
 
     async function load() {
-      const [{ data: w }, { data: s }] = await Promise.all([
-        supabase.from('workouts').select('*').eq('id', workoutId!).single(),
-        supabase.from('logged_sets').select('*').eq('workout_id', workoutId!).order('exercise_name').order('set_number'),
+      const [{ data: s }, { data: rawSets }] = await Promise.all([
+        db.from('sessions').select('*').eq('id', sessionId!).single(),
+        db.from('logged_sets').select('*').eq('session_id', sessionId!).order('set_number'),
       ])
       if (!cancelled) {
-        setWorkout(w ?? null)
-        setSets(s ?? [])
+        if (s) {
+          setWorkout({
+            id: s.id,
+            name: s.notes ?? 'Pass',
+            started_at: s.performed_at ?? new Date().toISOString(),
+            finished_at: null,
+            totalSets: (rawSets ?? []).length,
+            exerciseCount: [...new Set((rawSets ?? []).map((x: { exercise_name?: string }) => x.exercise_name).filter(Boolean))].length,
+          })
+        }
+        setSets(rawSets ?? [])
         setLoading(false)
       }
     }
     load()
     return () => { cancelled = true }
-  }, [workoutId])
+  }, [sessionId])
 
-  // Group by exercise name
-  const byExercise = sets.reduce<Record<string, LoggedSet[]>>((acc, s) => {
-    ;(acc[s.exercise_name] ??= []).push(s)
+  const byExercise = sets.reduce<Record<string, LoggedSetRow[]>>((acc, s) => {
+    const key = s.exercise_name ?? 'Okänd'
+    ;(acc[key] ??= []).push(s)
     return acc
   }, {})
 

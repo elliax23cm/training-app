@@ -98,7 +98,7 @@ export default function Hem() {
               <div>
                 <p className="section-label mb-2">Nästa pass → {nextDay.name}</p>
                 <div className="space-y-1.5">
-                  {nextDay.exercises.slice(0, 4).map(ex => (
+                  {(nextDay.exercises as any[]).slice(0, 4).map((ex: any) => (
                     <div key={ex.name} className="flex items-center justify-between">
                       <p className="text-white/70 text-sm font-display">{ex.name}</p>
                       <p className="text-white/40 text-xs font-mono">{ex.sets}×{ex.reps_range}</p>
