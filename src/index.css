@@ -1,0 +1,125 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Base ─────────────────────────────────────────────── */
+@layer base {
+  :root {
+    --nav-height: 4.5rem;
+    color-scheme: dark;
+  }
+
+  html {
+    @apply bg-surface text-white antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+
+  body {
+    @apply min-h-dvh overflow-x-hidden;
+    /* Push content above bottom nav */
+    padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+  }
+
+  * {
+    @apply box-border;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar       { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { @apply rounded-full bg-surface-4; }
+}
+
+/* ── Components ───────────────────────────────────────── */
+@layer components {
+
+  /* Card */
+  .card {
+    @apply rounded-2xl bg-gradient-card border border-border bg-surface-2 shadow-card;
+    @apply shadow-inner-glow;
+  }
+
+  /* Neon button variants */
+  .btn-neon-pink {
+    @apply relative overflow-hidden rounded-xl px-6 py-3 font-display font-semibold text-white;
+    @apply bg-neon-pink shadow-neon-pink;
+    @apply active:scale-95 transition-transform duration-100;
+  }
+
+  .btn-neon-cyan {
+    @apply relative overflow-hidden rounded-xl px-6 py-3 font-display font-semibold text-surface;
+    @apply bg-neon-cyan shadow-neon-cyan;
+    @apply active:scale-95 transition-transform duration-100;
+  }
+
+  .btn-ghost {
+    @apply rounded-xl px-6 py-3 font-display font-semibold text-white/70;
+    @apply border border-border bg-surface-3;
+    @apply active:scale-95 transition-transform duration-100;
+  }
+
+  /* Neon text — color set directly to avoid circular @apply */
+  .text-neon-pink   { color: #FF2D78; filter: drop-shadow(0 0 8px rgba(255,45,120,0.8)); }
+  .text-neon-cyan   { color: #00F5FF; filter: drop-shadow(0 0 8px rgba(0,245,255,0.8)); }
+  .text-neon-purple { color: #BF5FFF; filter: drop-shadow(0 0 8px rgba(191,95,255,0.8)); }
+  .text-neon-green  { color: #00FF9F; filter: drop-shadow(0 0 8px rgba(0,255,159,0.8)); }
+
+  /* Gradient headline */
+  .heading-gradient {
+    @apply bg-gradient-miami bg-clip-text text-transparent font-display font-bold;
+  }
+
+  /* Progress bar */
+  .progress-track {
+    @apply h-1.5 w-full rounded-full bg-surface-4 overflow-hidden;
+  }
+  .progress-fill {
+    @apply h-full rounded-full transition-all duration-500;
+    background: linear-gradient(90deg, #FF2D78, #BF5FFF, #00F5FF);
+  }
+
+  /* Input */
+  .input-field {
+    @apply w-full rounded-xl bg-surface-3 border border-border px-4 py-3;
+    @apply text-white placeholder:text-white/30 outline-none;
+    @apply focus:border-neon-cyan/50 focus:ring-1 focus:ring-neon-cyan/30;
+    @apply transition-colors duration-150;
+  }
+
+  /* Badge */
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5;
+    @apply text-xs font-medium font-mono;
+  }
+  .badge-pink   { @apply badge bg-neon-pink/20 text-neon-pink border border-neon-pink/30; }
+  .badge-cyan   { @apply badge bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/30; }
+  .badge-purple { @apply badge bg-neon-purple/20 text-neon-purple border border-neon-purple/30; }
+  .badge-green  { @apply badge bg-neon-green/20 text-neon-green border border-neon-green/30; }
+
+  /* Section label */
+  .section-label {
+    @apply text-xs font-mono font-medium uppercase tracking-widest text-white/40;
+  }
+}
+
+/* ── Utilities ────────────────────────────────────────── */
+@layer utilities {
+  .safe-pb { padding-bottom: env(safe-area-inset-bottom); }
+  .safe-pt { padding-top:    env(safe-area-inset-top); }
+
+  /* Glass morphism */
+  .glass {
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    background: rgba(13, 13, 13, 0.85);
+  }
+
+  /* Tap feedback */
+  .tap-highlight {
+    @apply active:opacity-70 transition-opacity duration-100 cursor-pointer select-none;
+  }
+}
